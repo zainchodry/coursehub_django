@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout - CourseHub{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 900px; margin-top: 2rem;">
+    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem;">
+        <i class="fas fa-lock" style="color: var(--success); font-size: 1.5rem;"></i>
+        <h2>Secure Checkout</h2>
+    </div>
+
+    <div class="grid" style="grid-template-columns: 2fr 1fr; gap: 2rem;">
+        <!-- Payment Details Column -->
+        <div class="card" style="padding: 2rem;">
+            <h3 style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem;">Payment Details</h3>
+
+            <div class="alert alert-info" style="margin-bottom: 2rem;">
+                <i class="fas fa-info-circle"></i> This is a simulation. No real charges will be made.
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label class="form-label">Name on Card</label>
+                    <input type="text" value="{{ request.user.get_full_name|default:request.user.username }}" class="form-control" readonly>
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label class="form-label">Card Number</label>
+                    <input type="text" placeholder="•••• •••• •••• ••••" class="form-control" style="font-family: monospace;">
+                </div>
+
+                <div class="grid grid-2" style="margin-bottom: 2rem;">
+                    <div class="form-group">
+                        <label class="form-label">Expiry Date</label>
+                        <input type="text" placeholder="MM/YY" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">CVC</label>
+                        <input type="text" placeholder="123" class="form-control">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; font-size: 1.1rem; padding: 0.75rem;">
+                    Pay ${{ course.price }} & Enroll
+                </button>
+            </form>
+        </div>
+
+        <!-- Order Summary Column -->
+        <div>
+            <div class="card" style="background-color: var(--surface);">
+                <h3 style="margin-bottom: 1.5rem;">Order Summary</h3>
+                
+                <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border);">
+                    <div>
+                        <h4 style="font-size: 1.1rem; margin-bottom: 0.25rem;">{{ course.title }}</h4>
+                        <p class="text-muted" style="font-size: 0.9rem;">By {{ course.instructor.get_full_name|default:course.instructor.username }}</p>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; color: var(--text-muted);">
+                    <span>Original Price</span>
+                    <span>${{ course.price }}</span>
+                </div>
+                <!-- Optional: Discounts could go here -->
+
+                <div style="display: flex; justify-content: space-between; margin-top: 1rem; padding-top: 1rem; border-top: 1px dashed var(--border); font-size: 1.25rem; font-weight: 700;">
+                    <span>Total</span>
+                    <span style="color: var(--success);">${{ course.price }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

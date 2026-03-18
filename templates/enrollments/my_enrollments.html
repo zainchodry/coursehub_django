@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}My Learning - CourseHub{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h2>My Learning Journey</h2>
+        <a href="{% url 'courses:course_list' %}" class="btn btn-primary">Browse More Courses</a>
+    </div>
+
+    {% if enrollments %}
+        <div class="grid grid-3">
+            {% for enrollment in enrollments %}
+                <div class="card" style="display: flex; flex-direction: column; position: relative;">
+                    <!-- Status Badge -->
+                    <div style="position: absolute; top: -10px; right: -10px;">
+                        {% if enrollment.status == 'active' %}
+                            <span class="badge badge-success" style="box-shadow: var(--shadow-sm);"><i class="fas fa-check-circle"></i> Active</span>
+                        {% else %}
+                            <span class="badge badge-warning" style="box-shadow: var(--shadow-sm);"><i class="fas fa-clock"></i> Pending</span>
+                        {% endif %}
+                    </div>
+
+                    <div style="margin-bottom: 0.5rem; margin-top: 0.5rem;">
+                        <span class="badge badge-primary" style="font-size: 0.7rem;">{{ enrollment.course.category.name }}</span>
+                    </div>
+
+                    <a href="{% url 'courses:course_detail' enrollment.course.id %}" style="text-decoration: none; color: inherit; display: block; flex: 1;">
+                        <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem;">{{ enrollment.course.title }}</h3>
+                        <p class="text-muted" style="font-size: 0.9rem; margin-bottom: 1.5rem;">
+                            Enrolled on: {{ enrollment.enrolled_at|date:"M d, Y" }}
+                        </p>
+                    </a>
+
+                    <div style="border-top: 1px solid var(--border); padding-top: 1rem; margin-top: auto;">
+                        {% if enrollment.course.whatsapp_group_link and enrollment.status == 'active' %}
+                            <a href="{{ enrollment.course.whatsapp_group_link }}" target="_blank" class="btn btn-secondary" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; color: #25D366; border-color: #25D366; background: rgba(37, 211, 102, 0.1);">
+                                <i class="fab fa-whatsapp"></i> Join WhatsApp Group
+                            </a>
+                        {% elif enrollment.status != 'active' %}
+                            <div style="text-align: center; color: var(--warning); font-size: 0.9rem;">
+                                Payment pending verification.
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card" style="text-align: center; padding: 4rem 2rem;">
+            <i class="fas fa-graduation-cap text-muted" style="font-size: 4rem; margin-bottom: 1.5rem;"></i>
+            <h3>You haven't enrolled in any courses yet.</h3>
+            <p class="text-muted" style="margin-bottom: 2rem;">Start your learning journey today by exploring our catalog of courses.</p>
+            <a href="{% url 'courses:course_list' %}" class="btn btn-primary" style="font-size: 1.1rem; padding: 0.75rem 2rem;">Explore Courses</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

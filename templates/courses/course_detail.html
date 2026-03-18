@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ course.title }} - CourseHub{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top: 2rem;">
+    <a href="{% url 'courses:course_list' %}" style="display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem; color: var(--text-muted); text-decoration: none;">
+        <i class="fas fa-arrow-left"></i> Back to Courses
+    </a>
+
+    <div class="grid" style="grid-template-columns: 2fr 1fr; gap: 2rem;">
+        <!-- Main Content Column -->
+        <div>
+            <div style="margin-bottom: 1.5rem; display: flex; gap: 0.5rem;">
+                <span class="badge badge-primary">{{ course.category.name }}</span>
+                <span class="badge {% if course.difficulty == 'beginner' %}badge-success{% elif course.difficulty == 'intermediate' %}badge-warning{% else %}badge-danger{% endif %}">
+                    {{ course.get_difficulty_display }}
+                </span>
+            </div>
+
+            <h1 style="font-size: 2.5rem; margin-bottom: 1rem;">{{ course.title }}</h1>
+            
+            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; color: var(--text-muted); font-size: 0.95rem;">
+                <span><i class="fas fa-user-tie"></i> By {{ course.instructor.get_full_name|default:course.instructor.username }}</span>
+                <span><i class="fas fa-clock"></i> {{ course.duration }}</span>
+                <span><i class="fas fa-calendar-alt"></i> {{ course.created_at|date:"M d, Y" }}</span>
+            </div>
+
+            <div class="card" style="background-color: var(--surface); border: none; margin-bottom: 2rem;">
+                <h3>About This Course</h3>
+                <div style="line-height: 1.7; color: var(--text-muted); white-space: pre-line;">
+                    {{ course.description }}
+                </div>
+            </div>
+            
+            {% if request.user == course.instructor %}
+            <div class="card" style="border-left: 4px solid var(--info); background: rgba(59, 130, 246, 0.1);">
+                <h4 style="color: var(--info); display: flex; align-items: center; gap: 0.5rem;"><i class="fas fa-info-circle"></i> Instructor Tools</h4>
+                <p class="text-muted" style="margin-bottom: 1rem;">You are the instructor of this course.</p>
+                <div style="display: flex; gap: 1rem;">
+                    <!-- Edit course button (if you implement an edit view later) -->
+                    <!-- <a href="#" class="btn btn-secondary">Edit Course</a> -->
+                    <!-- Students enrolled count here -->
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar Column -->
+        <div>
+            <div class="card" style="position: sticky; top: 100px;">
+                <div style="font-size: 2.5rem; font-weight: 700; color: var(--success); margin-bottom: 1rem; text-align: center;">
+                    ${{ course.price }}
+                </div>
+
+                <div style="margin-bottom: 2rem;">
+                    <ul style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; color: var(--text-muted);">
+                        <li style="display: flex; justify-content: space-between;">
+                            <span><i class="fas fa-signal" style="width: 20px;"></i> Level</span>
+                            <span style="color: var(--text-main);">{{ course.get_difficulty_display }}</span>
+                        </li>
+                        <li style="display: flex; justify-content: space-between;">
+                            <span><i class="fas fa-hourglass-half" style="width: 20px;"></i> Duration</span>
+                            <span style="color: var(--text-main);">{{ course.duration }}</span>
+                        </li>
+                        <li style="display: flex; justify-content: space-between;">
+                            <span><i class="fas fa-tag" style="width: 20px;"></i> Category</span>
+                            <span style="color: var(--text-main);">{{ course.category.name }}</span>
+                        </li>
+                    </ul>
+                </div>
+
+                {% if is_enrolled %}
+                    <div style="text-align: center; margin-bottom: 1rem;">
+                        <div class="badge badge-success" style="font-size: 1rem; padding: 0.5rem 1rem; margin-bottom: 1rem; display: inline-block;">
+                            <i class="fas fa-check-circle"></i> You are enrolled
+                        </div>
+                        <a href="{{ course.whatsapp_group_link }}" class="btn btn-success" style="width: 100%; background: #25D366; color: white;" target="_blank">
+                            <i class="fab fa-whatsapp"></i> Join Course Group
+                        </a>
+                    </div>
+                {% elif request.user.role == 'student' %}
+                    <a href="{% url 'enrollments:enroll' course.id %}" class="btn btn-primary" style="width: 100%; font-size: 1.1rem; padding: 0.75rem;">
+                        Enroll Now
+                    </a>
+                {% elif not request.user.is_authenticated %}
+                    <div class="alert alert-info" style="font-size: 0.9rem;">
+                        Please <a href="{% url 'login' %}?next={{ request.path }}" style="text-decoration: underline;">log in</a> to enroll in this course.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .badge-danger { background: rgba(239, 68, 68, 0.2); color: #F87171; }
+    @media (max-width: 768px) {
+        .grid { grid-template-columns: 1fr !important; }
+    }
+</style>
+{% endblock %}

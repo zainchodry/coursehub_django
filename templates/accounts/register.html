@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - CourseHub{% endblock %}
+
+{% block content %}
+<div class="container auth-wrapper" style="margin-top: 2rem; margin-bottom: 2rem;">
+    <div class="card auth-card" style="max-width: 600px;">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <h2>Create an Account</h2>
+            <p class="text-muted">Join CourseHub and start your learning journey</p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger" style="margin-bottom: 1.5rem;">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="grid grid-2">
+                {% for field in form %}
+                    {% if forloop.counter <= 2 %}
+                        <div class="form-group">
+                            <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div style="color: var(--danger); font-size: 0.875rem; margin-top: 0.25rem;">
+                                    {{ field.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            
+            {% for field in form %}
+                {% if forloop.counter > 2 %}
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <div style="color: var(--danger); font-size: 0.875rem; margin-top: 0.25rem;">
+                                {{ field.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            {% endfor %}
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Create Account</button>
+        </form>
+
+        <div style="text-align: center; margin-top: 2rem; color: var(--text-muted);">
+            Already have an account? <a href="{% url 'login' %}">Sign in here</a>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Styling for Django form inputs */
+    .auth-card input[type="text"],
+    .auth-card input[type="email"],
+    .auth-card input[type="password"],
+    .auth-card select {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        background-color: rgba(15, 23, 42, 0.5);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        color: var(--text-main);
+        font-family: inherit;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .auth-card select option {
+        background-color: var(--surface);
+        color: var(--text-main);
+    }
+    .auth-card input:focus,
+    .auth-card select:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+    }
+</style>
+{% endblock %}
